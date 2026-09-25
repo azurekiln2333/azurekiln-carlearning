@@ -73,7 +73,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
     setState(() => _saving = true);
     try {
-      final result = await widget.controller.answer(question.id, selected);
+      final result = await widget.controller.answer(
+        question.id,
+        selected,
+        advancePracticePosition:
+            widget.resumeFromProgress &&
+            !widget.reviewMode &&
+            !question.isCustom,
+      );
       if (!mounted) {
         return;
       }

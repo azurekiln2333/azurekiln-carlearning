@@ -67,7 +67,7 @@ class _MistakesScreenState extends State<MistakesScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _MistakeMetric(
-                            label: '歷史答錯',
+                            label: '历史答错',
                             value: '${_historicalErrors(controller, _subject)}',
                             color: theme.colorScheme.secondary,
                           ),

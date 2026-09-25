@@ -268,74 +268,85 @@ class NotebookDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final questions = controller.questionsForNotebook(notebook.id);
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(notebook.name),
-        actions: [
-          IconButton(
-            tooltip: '练习题本',
-            onPressed: questions.isEmpty
-                ? null
-                : () => _practice(context, questions),
-            icon: const Icon(Icons.play_circle_outline),
-          ),
-          IconButton(
-            tooltip: '添加题目',
-            onPressed: () => _editQuestion(context),
-            icon: const Icon(Icons.add),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: questions.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.post_add_outlined,
-                      size: 42,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(height: 12),
-                    Text('这个题本还没有题目', style: theme.textTheme.titleLarge),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: () => _editQuestion(context),
-                      icon: const Icon(Icons.add),
-                      label: const Text('添加题目'),
-                    ),
-                  ],
-                ),
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final questions = controller.questionsForNotebook(notebook.id);
+        final theme = Theme.of(context);
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(notebook.name),
+            actions: [
+              IconButton(
+                tooltip: '练习题本',
+                onPressed: questions.isEmpty
+                    ? null
+                    : () => _practice(context, questions),
+                icon: const Icon(Icons.play_circle_outline),
               ),
-            )
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                final horizontal = constraints.maxWidth > 720 ? 32.0 : 20.0;
-                return ListView.separated(
-                  padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 24),
-                  itemCount: questions.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) => _CustomQuestionTile(
-                    question: questions[index],
-                    onEdit: () =>
-                        _editQuestion(context, question: questions[index]),
-                    onDelete: () => _deleteQuestion(context, questions[index]),
+              IconButton(
+                tooltip: '添加题目',
+                onPressed: () => _editQuestion(context),
+                icon: const Icon(Icons.add),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+          body: questions.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.post_add_outlined,
+                          size: 42,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(height: 12),
+                        Text('这个题本还没有题目', style: theme.textTheme.titleLarge),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: () => _editQuestion(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('添加题目'),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
-            ),
-      floatingActionButton: questions.isEmpty
-          ? null
-          : FloatingActionButton(
-              tooltip: '添加题目',
-              onPressed: () => _editQuestion(context),
-              child: const Icon(Icons.add),
-            ),
+                )
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    final horizontal = constraints.maxWidth > 720 ? 32.0 : 20.0;
+                    return ListView.separated(
+                      padding: EdgeInsets.fromLTRB(
+                        horizontal,
+                        12,
+                        horizontal,
+                        24,
+                      ),
+                      itemCount: questions.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) => _CustomQuestionTile(
+                        question: questions[index],
+                        onEdit: () =>
+                            _editQuestion(context, question: questions[index]),
+                        onDelete: () =>
+                            _deleteQuestion(context, questions[index]),
+                      ),
+                    );
+                  },
+                ),
+          floatingActionButton: questions.isEmpty
+              ? null
+              : FloatingActionButton(
+                  tooltip: '添加题目',
+                  onPressed: () => _editQuestion(context),
+                  child: const Icon(Icons.add),
+                ),
+        );
+      },
     );
   }
 

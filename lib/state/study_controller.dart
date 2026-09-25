@@ -133,8 +133,9 @@ class StudyController extends ChangeNotifier {
 
   Future<AnswerResult> answer(
     String questionId,
-    String selectedOptionId,
-  ) async {
+    String selectedOptionId, {
+    bool advancePracticePosition = true,
+  }) async {
     final question = questionById(questionId);
     if (question == null) throw StateError('題目已不存在。');
     if (!question.options.any((option) => option.id == selectedOptionId)) {
@@ -193,8 +194,14 @@ class StudyController extends ChangeNotifier {
       );
     }
 
-    final positions = Map<StudySubject, int>.from(_state.practicePositions)
-      ..update(question.subject, (count) => count + 1, ifAbsent: () => 1);
+    final positions = Map<StudySubject, int>.from(_state.practicePositions);
+    if (advancePracticePosition) {
+      positions.update(
+        question.subject,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
     await _update(
       _state.copyWith(
         answerHistory: history,
@@ -330,9 +337,25 @@ class StudyController extends ChangeNotifier {
     } else {
       customQuestions[existingIndex] = question;
     }
+    final wrongQuestions = [..._state.wrongQuestions];
+    final wrongIndex = wrongQuestions.indexWhere(
+      (record) => record.questionId == id,
+    );
+    if (wrongIndex >= 0) {
+      final previous = wrongQuestions[wrongIndex];
+      wrongQuestions[wrongIndex] = WrongQuestionRecord(
+        questionId: previous.questionId,
+        subject: subject,
+        firstWrongAt: previous.firstWrongAt,
+        lastWrongAt: previous.lastWrongAt,
+        wrongCount: previous.wrongCount,
+        resolvedAt: previous.resolvedAt,
+      );
+    }
     await _update(
       _state.copyWith(
         customQuestions: customQuestions,
+        wrongQuestions: wrongQuestions,
         notebooks: _touchNotebook(notebookId),
       ),
     );
