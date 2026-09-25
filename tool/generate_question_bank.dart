@@ -1,0 +1,1001 @@
+import 'dart:convert';
+import 'dart:io';
+
+class RuleSeed {
+  const RuleSeed({
+    required this.category,
+    required this.situation,
+    required this.correctStatement,
+    required this.incorrectStatement,
+    required this.correctAction,
+    required this.distractors,
+    required this.explanation,
+  });
+
+  final String category;
+  final String situation;
+  final String correctStatement;
+  final String incorrectStatement;
+  final String correctAction;
+  final List<String> distractors;
+  final String explanation;
+}
+
+const _subjects = <String, List<RuleSeed>>{
+  'subject1': [
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '遇到红色信号灯时',
+      correctStatement: '应在停止线前停车等待',
+      incorrectStatement: '确认路口没有车辆后可以继续通行',
+      correctAction: '在停止线前停车，等待信号允许后再通过',
+      distractors: ['减速观察后直接通过', '驶入路口后再停车等待', '鸣笛示意其他车辆让行'],
+      explanation: '红灯表示禁止通行，车辆应在停止线前依次停车。',
+    ),
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '黄灯亮起且车辆尚未越过停止线时',
+      correctStatement: '能够安全停车时应停车等待',
+      incorrectStatement: '应加速抢在信号变化前通过',
+      correctAction: '能够安全停车时停在停止线前等待',
+      distractors: ['加速通过路口', '停在路口中央等待', '借用对向车道绕行'],
+      explanation: '黄灯亮起时，尚未越过停止线且能安全停车的车辆应停车等待。',
+    ),
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '绿灯亮起但路口内仍有车辆滞留时',
+      correctStatement: '应确认前方有空间后再进入路口',
+      incorrectStatement: '绿灯亮起后可以立即进入并停在路口内',
+      correctAction: '等待路口有足够空间后再通过',
+      distractors: ['跟随前车进入并停在路口内', '持续鸣笛催促前车', '从人行横道上绕过前车'],
+      explanation: '绿灯通行仍要确保路口畅通，不能把车辆停在交叉路口内。',
+    ),
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '车道上方设置了方向指示箭头时',
+      correctStatement: '应按所在车道的箭头方向行驶',
+      incorrectStatement: '可以忽略箭头并临时选择任意方向',
+      correctAction: '按车道箭头指示的方向通行',
+      distractors: ['跨越实线选择更快的车道', '停在路口内等待其他车辆先行', '倒车回到上一个路口'],
+      explanation: '车道方向标志和标线用于指示允许的行驶方向，应提前选择正确车道。',
+    ),
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '看到禁止掉头标志时',
+      correctStatement: '不得在该处掉头',
+      incorrectStatement: '确认后方没有车辆就可以掉头',
+      correctAction: '继续行驶到允许掉头的地点再调整方向',
+      distractors: ['减速后立即掉头', '占用对向车道完成掉头', '倒车进入路口掉头'],
+      explanation: '禁止掉头标志限制该处掉头行为，不能以路况空闲为由违反标志。',
+    ),
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '看到减速让行标志时',
+      correctStatement: '应减速观察，必要时停车让行',
+      incorrectStatement: '只要鸣笛提醒就可以保持速度通过',
+      correctAction: '减速观察交通情况，必要时停车让行',
+      distractors: ['加速抢先通过', '只鸣笛但不减速', '停在交叉口中央等待'],
+      explanation: '让行标志要求驾驶人降低车速并根据交通情况让行。',
+    ),
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '经过施工警告标志提示的路段时',
+      correctStatement: '应降低车速并留意现场指挥和障碍物',
+      incorrectStatement: '可以按原速度行驶，因为施工标志只提示行人',
+      correctAction: '减速观察，按现场标志和指挥通行',
+      distractors: ['加速通过施工区域', '占用对向车道避开所有标志', '跟随大型车辆遮挡视线行驶'],
+      explanation: '施工路段可能存在临时车道、人员和障碍物，应降低车速并服从现场指挥。',
+    ),
+    RuleSeed(
+      category: '交通信号与标志',
+      situation: '交通警察正在现场指挥交通时',
+      correctStatement: '应按交通警察的指挥通行',
+      incorrectStatement: '只需遵守信号灯，可以不理会现场指挥',
+      correctAction: '按现场交通警察的指挥通行',
+      distractors: ['只看信号灯，不观察警察手势', '跟随前车逆向绕行', '停在路口内等待信号灯变化'],
+      explanation: '现场交通警察指挥交通时，驾驶人应服从指挥并注意周围安全。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '行人正在人行横道上通行时',
+      correctStatement: '应停车让行，不得抢行',
+      incorrectStatement: '可以从行人前方快速通过',
+      correctAction: '在安全位置停车，让行人先通过',
+      distractors: ['连续鸣笛让行人加快脚步', '从行人身后贴近绕过', '加速抢在行人前通过'],
+      explanation: '机动车行经人行横道应减速；遇行人正在通过时应停车让行。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '通过没有信号灯控制且没有交通警察指挥的路口时',
+      correctStatement: '应减速观察并按规定让行',
+      incorrectStatement: '可以不观察，默认自己享有优先通行权',
+      correctAction: '减速观察，按交通规则确认通行顺序',
+      distractors: ['加速抢先进入路口', '只观察左侧，不观察其他方向', '停在路口内等待其他车辆绕行'],
+      explanation: '无信号控制路口应减速观察，并遵守让行规则确保安全通过。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '转弯时遇到正在直行的车辆或行人时',
+      correctStatement: '应让直行车辆和行人先行',
+      incorrectStatement: '转弯车辆可以要求直行车辆停车让行',
+      correctAction: '减速等待，确认直行车辆和行人通过后再转弯',
+      distractors: ['抢在直行车辆前完成转弯', '持续鸣笛要求行人停下', '从非机动车道快速转弯'],
+      explanation: '转弯会影响直行交通，驾驶人应主动观察并礼让直行车辆和行人。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '准备从支路驶入主路时',
+      correctStatement: '应观察主路交通并让主路车辆先行',
+      incorrectStatement: '只要打开转向灯，主路车辆就必须让行',
+      correctAction: '停车或减速观察，确认安全后再汇入主路',
+      distractors: ['不观察直接驶入主路', '长时间停在主路车道内等待', '倒车进入主路寻找空隙'],
+      explanation: '从支路进入主路前应观察交通情况，不能妨碍主路车辆正常通行。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '听到警车、消防车或救护车的警报声时',
+      correctStatement: '应注意避让正在执行任务的特种车辆',
+      incorrectStatement: '可以跟在特种车辆后方借道穿行',
+      correctAction: '观察周边情况，在确保安全的前提下主动让行',
+      distractors: ['紧跟特种车辆通行', '占用相邻车道阻挡其通过', '突然停车在其行驶路线中'],
+      explanation: '执行紧急任务的特种车辆需要优先通行，其他车辆应安全避让。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '进入环形交叉路口前',
+      correctStatement: '应减速观察并让已在环岛内的车辆先行',
+      incorrectStatement: '进入环岛的车辆天然优先，可以不观察',
+      correctAction: '减速观察环岛内交通，确认安全后进入',
+      distractors: ['加速抢先进入环岛', '在环岛内停车等待后车让行', '逆向进入环岛寻找出口'],
+      explanation: '进入环岛前应减速观察并避让环岛内正常行驶的车辆。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '道路变窄或会车空间不足时',
+      correctStatement: '应减速并选择安全地点会车',
+      incorrectStatement: '可以驶入对向车道并要求对方避让',
+      correctAction: '减速观察，在安全地点依次通过',
+      distractors: ['加速抢先通过狭窄路段', '贴近路边行人强行会车', '长时间鸣笛迫使对向车辆倒车'],
+      explanation: '狭窄路段会车应降低车速、注意避让并避免发生剐蹭或压迫行人。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '发现前方车辆正在倒车或掉头时',
+      correctStatement: '应保持安全距离并等待其完成操作',
+      incorrectStatement: '可以从车辆与路边之间的狭小空间快速通过',
+      correctAction: '减速观察，保持距离并等待安全通行条件',
+      distractors: ['紧贴前车通过', '从车辆盲区内快速穿行', '持续鸣笛同时贴近绕行'],
+      explanation: '倒车或掉头车辆周围存在视线盲区，应留出空间并等待安全时机。',
+    ),
+    RuleSeed(
+      category: '通行与让行',
+      situation: '前方有车辆排队等待通行时',
+      correctStatement: '应依次排队，不得占用对向车道插队',
+      incorrectStatement: '可以借用对向车道绕过排队车辆',
+      correctAction: '在本车道依次等待并保持安全距离',
+      distractors: ['借对向车道超越队列', '驶上人行道绕行', '紧贴前车并从路口强行插入'],
+      explanation: '依次排队可避免冲突，借道插队会妨碍其他方向交通并增加事故风险。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '需要跨越道路中心实线变更车道时',
+      correctStatement: '不得跨越实线变更车道',
+      incorrectStatement: '只要后方没有车辆就可以跨越实线',
+      correctAction: '保持在当前车道，等待允许变道的路段',
+      distractors: ['加速跨线变道', '先驶入对向车道再观察', '停车在车道中等待其他车辆让路'],
+      explanation: '实线标线表示不允许跨越，应遵守标线指示并提前规划路线。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '准备变更车道时',
+      correctStatement: '应提前开启转向灯并观察后方交通',
+      incorrectStatement: '可以不打转向灯直接连续变更多个车道',
+      correctAction: '开启转向灯，观察盲区并确认安全后平稳变道',
+      distractors: ['突然转向并迫使后车减速', '只看后视镜，不检查盲区', '连续跨越多条车道抢行'],
+      explanation: '变道前应发出信号、观察后视镜和盲区，并确保不影响其他车辆。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '准备超越前方车辆时',
+      correctStatement: '应确认前方和后方安全后再按规定超车',
+      incorrectStatement: '只要打开转向灯就可以立即超车',
+      correctAction: '确认视距、车速和周边交通允许后再超车',
+      distractors: ['在视线受阻时强行超车', '紧贴前车突然驶入对向车道', '从路肩超越其他车辆'],
+      explanation: '超车前应确认有足够视距和空间，不能因打开转向灯就忽略安全条件。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '接近弯道或视线不良路段时',
+      correctStatement: '不应在无法确认前方安全时超车',
+      incorrectStatement: '弯道内车速较慢，可以借对向车道超车',
+      correctAction: '保持车道和安全车速，等待视线良好的路段',
+      distractors: ['驶入对向车道超越', '鸣笛后不减速通过', '贴近前车并从右侧挤过'],
+      explanation: '弯道和视线不良处无法可靠判断对向交通，不应冒险超车。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '在高速公路错过出口后',
+      correctStatement: '应继续行驶到下一个出口再驶离',
+      incorrectStatement: '可以在出口附近倒车或掉头返回',
+      correctAction: '保持正常行驶，继续到下一个出口驶离',
+      distractors: ['在高速公路上倒车', '横跨车道急转进入出口', '驶入应急车道掉头'],
+      explanation: '高速公路上倒车、逆行或横跨车道极易造成严重事故，错过出口应继续前行。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '正常行驶中准备使用应急车道时',
+      correctStatement: '除紧急情况外不得占用应急车道',
+      incorrectStatement: '车流缓慢时可以借应急车道超车',
+      correctAction: '继续在允许通行的车道内行驶',
+      distractors: ['驶入应急车道超越排队车辆', '在应急车道内停车休息', '借应急车道绕过施工排队'],
+      explanation: '应急车道用于紧急救援和车辆故障等情况，不能作为普通通行车道。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '通过道路施工设置的临时车道时',
+      correctStatement: '应按临时标志和标线选择车道',
+      incorrectStatement: '可以忽略临时标线并按习惯路线行驶',
+      correctAction: '提前观察临时标志，平稳驶入指定车道',
+      distractors: ['在锥桶间突然变道', '逆向借道通过施工区', '停在施工车道内等待指挥'],
+      explanation: '施工期间交通组织可能临时调整，应以现场设置的标志、标线和指挥为准。',
+    ),
+    RuleSeed(
+      category: '车道与超车',
+      situation: '跟随前车行驶时',
+      correctStatement: '应根据车速和路况保持安全距离',
+      incorrectStatement: '跟车越近越容易及时制动',
+      correctAction: '留出足以观察和制动的安全距离',
+      distractors: ['紧贴前车减少其他车辆插入', '只关注前车不看更远处路况', '通过频繁急刹控制距离'],
+      explanation: '安全距离能提供观察和制动时间，跟车过近会增加追尾风险。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '驾驶车辆前往目的地时',
+      correctStatement: '驾驶人和乘车人都应按规定使用安全带',
+      incorrectStatement: '低速行驶或坐在后排时可以不使用安全带',
+      correctAction: '启动车辆前确认驾驶人和乘车人系好安全带',
+      distractors: ['只要求驾驶人系安全带', '只在高速公路上系安全带', '用手扶住乘车人代替安全带'],
+      explanation: '安全带可在碰撞或紧急制动时降低伤害风险，车内人员应按规定使用。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '车辆行驶过程中需要查看手机信息时',
+      correctStatement: '应先安全停车后再操作手机',
+      incorrectStatement: '短暂低头查看不会影响驾驶安全',
+      correctAction: '保持注意力在道路上，必要时驶至安全地点停车',
+      distractors: ['单手握方向盘查看屏幕', '在车流中低速行驶并打字', '让乘车人以外的驾驶员接手方向盘'],
+      explanation: '驾驶时分心会延长反应时间，查看手机应在安全停车后进行。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '饮酒后准备驾驶机动车时',
+      correctStatement: '不得驾驶机动车',
+      incorrectStatement: '饮酒量少且感觉清醒就可以驾驶',
+      correctAction: '选择代驾、出租车或由未饮酒人员驾驶',
+      distractors: ['打开车窗后继续驾驶', '饮用浓茶后立即驾驶', '只在低速道路上驾驶'],
+      explanation: '饮酒会影响判断和反应能力，饮酒后驾驶机动车属于严重违法行为。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '驾驶人感到困倦或注意力下降时',
+      correctStatement: '应在安全地点停车休息后再继续行驶',
+      incorrectStatement: '可以通过提高车速或开窗来代替休息',
+      correctAction: '尽快驶至安全地点停车休息',
+      distractors: ['提高车速缩短驾驶时间', '持续鸣笛保持清醒', '紧跟前车避免分心'],
+      explanation: '疲劳会降低观察和判断能力，短暂休息比强撑驾驶更安全。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '雨天路面湿滑时',
+      correctStatement: '应降低车速并增加与前车的距离',
+      incorrectStatement: '可以保持干燥路面上的车速和跟车距离',
+      correctAction: '平稳减速并留出更长的制动距离',
+      distractors: ['急转方向避开水洼', '紧跟前车利用其挡雨', '频繁急刹测试路面附着力'],
+      explanation: '湿滑路面会降低轮胎附着能力，车辆制动距离可能增加。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '雾天能见度降低时',
+      correctStatement: '应降低车速并使用合适的灯光',
+      incorrectStatement: '应开启远光灯并高速跟车',
+      correctAction: '降低车速、加大车距并按规定使用雾灯和近光灯',
+      distractors: ['开启远光灯并紧跟前车', '关闭所有灯光避免反光', '频繁变道寻找更快车道'],
+      explanation: '雾天视距短，远光灯容易形成反射眩光，应减速并合理使用灯光。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '夜间会车遇到对向车辆时',
+      correctStatement: '应按规定切换灯光并避免直视对方强光',
+      incorrectStatement: '可以持续使用远光灯提醒对方让路',
+      correctAction: '及时切换近光灯，平稳控制车辆',
+      distractors: ['持续开启远光灯', '注视对向灯光并加速会车', '关闭灯光后靠道路中央行驶'],
+      explanation: '会车时使用远光灯会造成眩目，降低双方驾驶人的视线和判断能力。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '经过学校或幼儿园附近时',
+      correctStatement: '应减速观察并注意可能出现的儿童',
+      incorrectStatement: '只要没有看到儿童就可以保持高速通过',
+      correctAction: '减速并观察道路两侧，准备随时停车',
+      distractors: ['鸣笛后加速通过', '只观察车道中央', '从停靠车辆旁快速超越'],
+      explanation: '儿童可能突然进入道路，学校和幼儿园周边应降低车速并加强观察。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '发现非机动车在前方行驶时',
+      correctStatement: '应保持安全距离并谨慎通过',
+      incorrectStatement: '可以贴近非机动车并连续鸣笛催促',
+      correctAction: '减速观察，在有足够横向空间时安全通过',
+      distractors: ['贴近车把快速超越', '从非机动车前方突然切入', '鸣笛后不减速通过'],
+      explanation: '非机动车稳定性较弱，驾驶人应留出横向空间并避免突然挤压。',
+    ),
+    RuleSeed(
+      category: '安全驾驶',
+      situation: '准备转弯或靠边停车时',
+      correctStatement: '应提前开启转向灯并观察周边交通',
+      incorrectStatement: '车辆开始转向后再打灯也足以提醒其他道路使用者',
+      correctAction: '提前发出转向信号，观察后方和盲区后再操作',
+      distractors: ['突然转向后再开启转向灯', '只看前方不观察后方', '不打灯并依赖鸣笛提醒'],
+      explanation: '提前使用转向灯并观察周围交通，可让其他道路使用者及时判断车辆意图。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '车辆发生故障无法继续正常行驶时',
+      correctStatement: '应尽量移至安全地点并开启危险报警闪光灯',
+      incorrectStatement: '可以把车辆停在行车道内等待自行恢复',
+      correctAction: '在确保安全的前提下驶离行车道并设置警示',
+      distractors: ['停在弯道中央检修', '站在车辆后方挥手拦车', '不设置警示直接离开车辆'],
+      explanation: '故障车辆停留在行车道会形成障碍，应尽量移至安全地点并提醒后方车辆。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '在高速公路上发生故障需要停车时',
+      correctStatement: '应开启危险报警闪光灯并按规定设置警告标志',
+      incorrectStatement: '可以留在车内等待救援而不提醒后方车辆',
+      correctAction: '尽量驶入应急车道，开启警示灯并按规定放置警告标志',
+      distractors: ['停在行车道内修车', '在车辆后方近距离站立示意', '让乘车人留在车道边等待'],
+      explanation: '高速公路故障停车必须尽量减少对行车道的影响并警示后方来车。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '发生交通事故且有人受伤时',
+      correctStatement: '应先确保现场安全并及时报警、救助伤者',
+      incorrectStatement: '应先离开现场，之后再联系伤者',
+      correctAction: '避免二次事故，及时报警并在能力范围内救助伤者',
+      distractors: ['围观拍摄现场', '移动所有车辆后不报警', '与对方争执直到分出责任'],
+      explanation: '事故现场应优先防止二次伤害并及时报警、救助伤者。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '车辆在道路上临时停车时',
+      correctStatement: '应选择不妨碍通行且安全的位置',
+      incorrectStatement: '只要驾驶人留在车内就可以在任意地点停车',
+      correctAction: '寻找允许停车且不妨碍其他交通的位置',
+      distractors: ['停在人行横道上接人', '停在路口中央等待乘客', '占用消防通道短暂购物'],
+      explanation: '临时停车也应遵守禁停规定，并避免阻碍车辆、行人和应急通道。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '准备离开车辆前',
+      correctStatement: '应确认车辆停稳并采取必要的驻车措施',
+      incorrectStatement: '短暂停车时可以不防止车辆自行移动',
+      correctAction: '停稳车辆并按路况采取驻车措施后再离开',
+      distractors: ['车辆仍在滑动时下车', '只打开车门不确认周围交通', '把车辆停在坡道上不采取措施'],
+      explanation: '车辆未停稳可能意外移动，离车前应确认驻车安全并留意周围交通。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '车辆装载货物准备上路时',
+      correctStatement: '应确认货物固定牢靠且未超出安全装载要求',
+      incorrectStatement: '货物短途运输时可以不固定',
+      correctAction: '固定货物并确认装载不影响车辆操纵和视线',
+      distractors: ['把松散物品放在驾驶人脚边', '遮挡后视镜增加装载量', '让乘车人用手扶住外伸货物'],
+      explanation: '货物移动或遮挡视线会影响操纵并危及道路交通安全。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '车辆准备长途行驶前',
+      correctStatement: '应检查轮胎、制动和灯光等关键部件',
+      incorrectStatement: '车辆能启动就说明可以安全上路',
+      correctAction: '检查车辆状态，发现影响安全的问题先处理',
+      distractors: ['只检查燃油不检查制动', '发现轮胎异常仍高速行驶', '关闭故障灯后忽略车辆问题'],
+      explanation: '出车前检查有助于发现可能影响安全的故障，不能仅凭车辆能够启动判断车况。',
+    ),
+    RuleSeed(
+      category: '停车与应急',
+      situation: '车辆载有乘车人准备起步时',
+      correctStatement: '应确认车门关闭且乘车人安全就座',
+      incorrectStatement: '乘车人尚未坐稳时可以缓慢起步',
+      correctAction: '等乘车人坐稳、车门关好后再平稳起步',
+      distractors: ['车辆移动时让乘车人上下车', '只关前排车门就起步', '让乘车人站在车门旁扶着行驶'],
+      explanation: '起步前应确认乘车人安全就座，避免车辆移动时发生跌落或夹伤。',
+    ),
+  ],
+  'subject4': [
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '驾驶过程中前方视线受到车辆遮挡时',
+      correctStatement: '应降低车速并增加观察距离',
+      incorrectStatement: '可以贴近前车以便看清道路',
+      correctAction: '保持安全距离，寻找视线改善的时机再继续',
+      distractors: ['紧贴前车尾部行驶', '突然变道到对向车道', '加速超过遮挡车辆'],
+      explanation: '视线受阻时可用的反应时间减少，保持距离并降低速度更安全。',
+    ),
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '经过停靠车辆旁边时',
+      correctStatement: '应减速并留意车门开启或行人出现',
+      incorrectStatement: '停靠车辆不会影响正常行驶，可以贴近通过',
+      correctAction: '减速并留出横向空间，观察车门和车辆周边',
+      distractors: ['贴近车身高速通过', '鸣笛后不观察直接通过', '从车辆与行人之间挤过'],
+      explanation: '停靠车辆可能遮挡行人或突然开启车门，通过时应减速并留出空间。',
+    ),
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '前方行人靠近道路边缘时',
+      correctStatement: '应减速观察并做好停车准备',
+      incorrectStatement: '行人尚未进入车道时可以加速逼近',
+      correctAction: '降低车速，观察行人动态并保持可停车距离',
+      distractors: ['加速从行人身旁通过', '连续鸣笛迫使行人后退', '把车辆驶向行人所在一侧'],
+      explanation: '行人可能突然横穿道路，提前减速能为避让留出反应空间。',
+    ),
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '前方车辆突然减速时',
+      correctStatement: '应平稳减速并留意后方车辆',
+      incorrectStatement: '应立即急转方向绕过前车',
+      correctAction: '保持方向稳定，平稳制动并观察周边车辆',
+      distractors: ['猛打方向驶入相邻车道', '紧急倒车避让', '加速贴近前车后再制动'],
+      explanation: '突然转向可能造成侧向碰撞，应先稳定车辆并平稳制动。',
+    ),
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '通过路口时发现周边车辆视线被遮挡',
+      correctStatement: '应减速观察，确认安全后再通过',
+      incorrectStatement: '只要自己看到绿灯就不必观察其他方向',
+      correctAction: '降低车速并观察多个方向，确认安全再通行',
+      distractors: ['加速通过不看侧向交通', '停在交叉口中央等待', '紧跟大型车辆借其遮挡通过'],
+      explanation: '路口存在视线盲区时应放慢速度并主动观察，不能只依赖单一信号判断。',
+    ),
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '准备并入车流时',
+      correctStatement: '应观察后方和盲区并选择安全间隙',
+      incorrectStatement: '只要开启转向灯，其他车辆就必须让出空间',
+      correctAction: '打灯并观察后视镜和盲区，确认安全后平稳并入',
+      distractors: ['不观察直接挤入车流', '加速迫使后车制动', '停在车流中等待其他车辆全部让行'],
+      explanation: '并入车流前应确认间隙足够，转向灯不能代替观察和安全判断。',
+    ),
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '驾驶人发现注意力开始分散时',
+      correctStatement: '应及时调整状态，必要时安全停车休息',
+      incorrectStatement: '可以提高车速让自己保持专注',
+      correctAction: '降低风险，在安全地点停车休息或更换驾驶人',
+      distractors: ['提高车速尽快到达目的地', '持续看导航屏幕寻找路线', '紧跟前车避免走错路线'],
+      explanation: '注意力下降会影响观察和反应，继续勉强驾驶会增加事故风险。',
+    ),
+    RuleSeed(
+      category: '防御性驾驶',
+      situation: '发现道路上有不明障碍物时',
+      correctStatement: '应先减速并观察周边，再选择安全路线',
+      incorrectStatement: '应立即急打方向绕过障碍物',
+      correctAction: '保持车辆稳定并减速，确认周边安全后再避让',
+      distractors: ['急转方向不看后车', '加速越过不明障碍物', '停车在车道中央观察'],
+      explanation: '不明障碍物可能引发失控或轮胎损坏，应先稳定车辆并观察周边。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '雨天路面湿滑且制动距离变长时',
+      correctStatement: '应减速行驶并加大跟车距离',
+      incorrectStatement: '应保持干燥路面上的跟车距离',
+      correctAction: '平稳降低车速并拉大与前车的距离',
+      distractors: ['紧跟前车减少水花', '频繁急刹测试制动效果', '快速变道寻找干燥路面'],
+      explanation: '湿滑路面附着力下降，制动距离可能增加，应减速并扩大安全距离。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '雾天能见度明显降低时',
+      correctStatement: '应降低车速并合理使用近光灯和雾灯',
+      incorrectStatement: '应开启远光灯并紧跟前车行驶',
+      correctAction: '减速、加大车距并按规定使用灯光',
+      distractors: ['开启远光灯照亮雾气', '关闭灯光并沿道路中央行驶', '紧跟前车尾灯保持高速'],
+      explanation: '雾天远光灯容易形成反射眩光，驾驶人应减速、增距并合理使用灯光。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '雪后道路结冰时',
+      correctStatement: '应缓慢起步、平稳转向和制动',
+      incorrectStatement: '可以急加速和急刹车提高通过效率',
+      correctAction: '降低车速，轻柔操纵方向和制动踏板',
+      distractors: ['急加速冲过结冰区域', '频繁急刹检查路面', '大幅度转向绕过每一处冰面'],
+      explanation: '冰雪路面附着力低，急加速、急转向和急制动都容易造成车辆失控。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '道路积水深度无法判断时',
+      correctStatement: '应谨慎停车观察或选择安全路线绕行',
+      incorrectStatement: '可以加速冲过积水判断水深',
+      correctAction: '避免贸然涉水，确认安全后再通行',
+      distractors: ['加速冲过未知深度的积水', '跟随大型车辆盲目涉水', '在积水中停车下车测量'],
+      explanation: '未知水深可能淹没进气口或掩盖坑洼，贸然涉水会损坏车辆并危及安全。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '大雨中经过弯道时',
+      correctStatement: '应提前减速并避免急打方向',
+      incorrectStatement: '应在弯道中急刹车并大幅转向',
+      correctAction: '进入弯道前减速，保持平稳转向',
+      distractors: ['弯道内急刹并猛打方向', '加速通过积水弯道', '压线行驶扩大转弯半径'],
+      explanation: '湿滑弯道容易失去侧向附着力，应提前减速并平稳控制方向。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '强风天气行经桥梁或开阔地带时',
+      correctStatement: '应握稳方向并控制车速',
+      incorrectStatement: '可以放松方向盘让车辆自行保持方向',
+      correctAction: '降低车速并握稳方向盘，注意横风影响',
+      distractors: ['高速通过开阔地带', '频繁大幅度修正方向', '紧贴大型车辆借其挡风'],
+      explanation: '横风可能使车辆偏移，驾驶人应降低车速并保持平稳操纵。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '夜间会车时对向车辆灯光刺眼',
+      correctStatement: '应避免直视强光并适当降低车速',
+      incorrectStatement: '应盯住对向灯光并开启远光灯对射',
+      correctAction: '视线适当移向道路右侧边缘，保持车辆平稳',
+      distractors: ['盯着对方灯光保持原速', '开启远光灯互相照射', '突然向左避让'],
+      explanation: '直视强光会造成短暂眩目，应避免对射并保持车辆在本车道内稳定行驶。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '驶入隧道前后光线发生明显变化时',
+      correctStatement: '应提前降低车速并适应视线变化',
+      incorrectStatement: '可以在隧道口突然停车适应光线',
+      correctAction: '提前减速、保持车距并按规定使用灯光',
+      distractors: ['在隧道口急停', '进入隧道后立即变道', '关闭灯光并贴近前车'],
+      explanation: '隧道出入口存在明暗变化，突然停车或变道会增加追尾和侧碰风险。',
+    ),
+    RuleSeed(
+      category: '恶劣天气与路况',
+      situation: '经过施工或养护路段时',
+      correctStatement: '应遵循临时交通标志并留意施工人员',
+      incorrectStatement: '可以沿旧车道标线行驶而忽略临时指示',
+      correctAction: '减速并按现场临时标志、标线和指挥通行',
+      distractors: ['驶入施工封闭区域', '从施工人员身旁高速穿过', '逆向借道且不观察来车'],
+      explanation: '施工路段的通行方式可能临时调整，应服从现场交通组织。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '在高速公路上错过出口时',
+      correctStatement: '应继续行驶到下一个出口驶离',
+      incorrectStatement: '可以在出口处倒车或横穿车道返回',
+      correctAction: '保持正常行驶，到下一个出口再驶离',
+      distractors: ['在应急车道倒车', '突然横跨车道进入出口', '停在行车道等待空隙'],
+      explanation: '高速公路上倒车、逆行和突然横穿车道极其危险，错过出口应继续前行。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '高速公路车辆发生故障时',
+      correctStatement: '应尽量驶入应急车道并设置警示',
+      incorrectStatement: '可以停在行车道内检修车辆',
+      correctAction: '开启警示灯，尽量驶离行车道并按规定设置警告标志',
+      distractors: ['在行车道内换轮胎', '让乘车人站在车辆后方拦车', '不提醒后方车辆直接离开'],
+      explanation: '高速故障停车应尽可能远离行车道，并及时警示后方来车。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '长下坡路段持续下行时',
+      correctStatement: '应选择合适低速挡并利用发动机制动',
+      incorrectStatement: '可以空挡滑行以减少发动机负担',
+      correctAction: '提前选择合适挡位，避免长时间依赖制动器',
+      distractors: ['空挡滑行', '熄火滑行', '持续急踩制动踏板'],
+      explanation: '长下坡空挡滑行会削弱车辆控制能力，持续制动还可能导致制动效能下降。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '进入急弯或连续弯道前',
+      correctStatement: '应在进入弯道前减速并保持车道',
+      incorrectStatement: '应在弯道中急刹车并跨线行驶',
+      correctAction: '弯前减速，平稳转向并保持在本车道',
+      distractors: ['弯道中急刹并大幅转向', '占用对向车道扩大转弯半径', '加速压过道路边缘'],
+      explanation: '弯道中急刹或跨线会增加失控和碰撞风险，应提前减速并保持车道。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '山区道路遇到连续下坡时',
+      correctStatement: '应控制车速并避免空挡滑行',
+      incorrectStatement: '可以在下坡时关闭发动机滑行',
+      correctAction: '保持合适挡位，利用发动机制动并平稳控制车速',
+      distractors: ['空挡滑行', '关闭发动机后滑行', '紧跟前车并频繁急刹'],
+      explanation: '山区连续下坡需要持续控制车速，空挡或熄火滑行会降低操纵和制动能力。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '驶入高速公路前需要并入主线时',
+      correctStatement: '应在加速车道内观察并寻找安全间隙',
+      incorrectStatement: '可以低速停在主线车道等待空隙',
+      correctAction: '按规定加速并观察主线交通，确认安全后平稳汇入',
+      distractors: ['停车在主线内等待', '不观察直接并入', '从应急车道逆向进入主线'],
+      explanation: '驶入高速主线前应利用加速车道调整车速并确认安全间隙。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '高速公路上准备驶离主线时',
+      correctStatement: '应提前开启转向灯并进入出口车道',
+      incorrectStatement: '可以在出口处突然减速并横跨车道',
+      correctAction: '提前观察指示并依次变道进入出口车道',
+      distractors: ['临近出口时急刹横穿车道', '驶过出口后倒车返回', '从应急车道直接转入出口'],
+      explanation: '提前选择出口车道能减少急减速和横向冲突，错过出口应继续前行。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '山区窄路准备会车时',
+      correctStatement: '应减速观察并在安全地点依次通过',
+      incorrectStatement: '可以贴近山体或临崖侧强行抢行',
+      correctAction: '减速并选择安全地点会车，避免压迫对向车辆',
+      distractors: ['高速抢先通过', '贴近行人强行会车', '驶入对向车道且不观察'],
+      explanation: '山区道路空间有限且风险较高，会车时应减速并保持安全边界。',
+    ),
+    RuleSeed(
+      category: '高速与山区道路',
+      situation: '高速公路上发现前方有抛洒物时',
+      correctStatement: '应保持方向稳定并在确认安全后避让',
+      incorrectStatement: '应立即急打方向绕开，不必观察后车',
+      correctAction: '先减速并观察周围车流，选择安全路径避让',
+      distractors: ['急转方向切入相邻车道', '倒车远离抛洒物', '停车在车道中央等待救援'],
+      explanation: '高速行驶时急转方向可能导致侧翻或碰撞，应先稳定车辆并判断周边空间。',
+    ),
+    RuleSeed(
+      category: '紧急情况处置',
+      situation: '行驶中发生轮胎突然爆裂时',
+      correctStatement: '应握稳方向盘并避免紧急制动',
+      incorrectStatement: '应立即急踩制动并猛打方向',
+      correctAction: '握稳方向，松开加速踏板并平稳减速',
+      distractors: ['急踩制动并转向路边', '立即拉紧驻车制动', '加速行驶到最近路口'],
+      explanation: '爆胎时急刹和急转容易使车辆失控，应握稳方向并逐渐减速。',
+    ),
+    RuleSeed(
+      category: '紧急情况处置',
+      situation: '车辆制动效果突然异常时',
+      correctStatement: '应保持冷静并寻找安全地点减速停车',
+      incorrectStatement: '应关闭发动机并任由车辆滑行',
+      correctAction: '握稳方向，逐步降低挡位并寻找安全区域停车',
+      distractors: ['关闭发动机后放开方向盘', '急转驶入人行道', '继续高速行驶等待制动恢复'],
+      explanation: '制动异常时应保持车辆可控，利用安全方式减速并尽快停车检修。',
+    ),
+    RuleSeed(
+      category: '紧急情况处置',
+      situation: '车辆行驶中出现烟雾或起火迹象时',
+      correctStatement: '应尽快安全停车、离开车辆并报警',
+      incorrectStatement: '应继续行驶到目的地后再检查',
+      correctAction: '安全停车、关闭动力并让人员远离车辆后报警',
+      distractors: ['继续行驶观察火势', '让乘车人留在车内等待', '打开引擎盖靠近火源查看'],
+      explanation: '车辆起火可能迅速扩大，应优先疏散人员并报警，避免靠近危险部位。',
+    ),
+    RuleSeed(
+      category: '紧急情况处置',
+      situation: '车辆发生侧滑时',
+      correctStatement: '应避免急刹和猛打方向，平稳调整车辆',
+      incorrectStatement: '应立即向任意方向急打方向盘',
+      correctAction: '松开加速踏板，保持冷静并平稳修正方向',
+      distractors: ['急踩制动并猛打方向', '加速冲出侧滑状态', '立即拉紧驻车制动'],
+      explanation: '侧滑时急剧操作可能进一步失去附着，应避免急刹和猛转方向。',
+    ),
+    RuleSeed(
+      category: '紧急情况处置',
+      situation: '行驶中发现车辆有异常声响或操纵异常时',
+      correctStatement: '应降低风险并尽快在安全地点停车检查',
+      incorrectStatement: '只要车辆还能行驶就可以继续高速行驶',
+      correctAction: '降低车速，开启必要警示并驶至安全地点检查',
+      distractors: ['提高车速尽快结束行程', '在车流中央停车检查', '忽略异常并关闭仪表提示'],
+      explanation: '异常声响或操纵变化可能意味着故障，应安全停车检查而非继续冒险行驶。',
+    ),
+    RuleSeed(
+      category: '紧急情况处置',
+      situation: '前方道路突然出现障碍物时',
+      correctStatement: '应先稳定车辆并观察后方，再选择避让或制动',
+      incorrectStatement: '应立即急转方向，不必考虑后方车辆',
+      correctAction: '保持车辆稳定，减速并确认周边空间后采取措施',
+      distractors: ['不观察后方突然变道', '加速越过无法判断的障碍物', '急刹后停在弯道中央'],
+      explanation: '避让障碍物时还要防止与后车和相邻车道车辆发生冲突。',
+    ),
+    RuleSeed(
+      category: '紧急情况处置',
+      situation: '车辆陷入泥泞或松软路面时',
+      correctStatement: '应避免持续大油门导致车轮空转',
+      incorrectStatement: '应持续猛踩加速踏板直到车辆脱困',
+      correctAction: '平稳操作并评估牵引条件，必要时请求救援',
+      distractors: ['持续大油门空转', '让人员站在车轮前方推车', '在交通车道内长时间检修'],
+      explanation: '车轮持续空转会加深陷车并增加危险，应平稳处理或寻求安全救援。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '发生交通事故且有人受伤时',
+      correctStatement: '应先防止二次事故并及时报警、救助',
+      incorrectStatement: '应先离开现场，之后再决定是否报警',
+      correctAction: '确保现场安全，报警并在能力范围内帮助伤者',
+      distractors: ['围观拍摄现场', '与对方争执不顾伤者', '让伤者站到车流中等待'],
+      explanation: '事故处置应优先保障人员安全，及时报警并避免造成二次伤害。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '事故现场有伤者且周围仍有车辆通行时',
+      correctStatement: '应先设置必要警示并避免人员进入车流',
+      incorrectStatement: '可以让围观人员站在车道内指挥交通',
+      correctAction: '在安全位置警示来车并联系救援',
+      distractors: ['让伤者留在行车道中央', '站在弯道中挥手拦车', '只拍摄现场不提醒后方车辆'],
+      explanation: '事故现场存在二次碰撞风险，应尽量让人员处于安全区域并提醒来车。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '发现有人受伤需要急救时',
+      correctStatement: '应及时呼叫急救并按自身能力提供帮助',
+      incorrectStatement: '可以随意搬动伤者并尝试未经训练的操作',
+      correctAction: '尽快联系急救人员，除非现场危险不要随意移动伤者',
+      distractors: ['随意拖拽伤者离开现场', '给伤者喂食或饮水', '让伤者自行走到路边'],
+      explanation: '不当搬动可能加重伤情，应呼叫专业急救并避免在无必要时移动伤者。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '事故发生后需要保护现场时',
+      correctStatement: '应在确保安全的前提下保护现场并配合处理',
+      incorrectStatement: '可以擅自离开现场且不留下联系方式',
+      correctAction: '按规定报警、保护现场并配合后续处理',
+      distractors: ['直接离开不作说明', '破坏现场后再讨论责任', '阻挡救援车辆进入'],
+      explanation: '事故当事人应依法处置并配合调查，擅自离开可能导致责任和救助问题。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '车辆故障停在道路上需要等待救援时',
+      correctStatement: '应让人员处于安全区域并提醒其他车辆',
+      incorrectStatement: '所有乘车人都应留在车辆内等待',
+      correctAction: '开启警示并让人员到安全位置等待救援',
+      distractors: ['让人员站在车辆后方车道内', '在车辆周围围观', '不设置警示就离开车辆'],
+      explanation: '故障车周边可能发生追尾，人员应远离车流并及时警示来车。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '看到前方事故车辆仍处在危险位置时',
+      correctStatement: '应在确保自身安全的前提下报警并提醒来车',
+      incorrectStatement: '可以直接站到事故车辆前方拦停所有车辆',
+      correctAction: '在安全位置报警并提醒来车注意避让',
+      distractors: ['站在车道中央拦车', '围观事故车辆拍摄', '不顾交通状况直接搬动车辆'],
+      explanation: '帮助事故现场时不能让自己成为新的风险，应在安全位置报警和提醒。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '遇到道路上散落的货物或物品时',
+      correctStatement: '应减速避让并在安全时报警或通知管理部门',
+      incorrectStatement: '可以突然停车在车道内自行捡拾',
+      correctAction: '先安全避让，确认安全后再通知相关部门处理',
+      distractors: ['急停在车道内捡拾', '倒车回去拿取物品', '让乘车人进入车流捡拾'],
+      explanation: '散落物品可能引发事故，处置时应避免进入车流并及时通知管理部门。',
+    ),
+    RuleSeed(
+      category: '事故与救助',
+      situation: '救援车辆接近事故现场时',
+      correctStatement: '其他车辆应注意避让并保持救援通道畅通',
+      incorrectStatement: '可以跟随救援车辆穿过拥堵车流',
+      correctAction: '让出通道，不占用救援车辆的通行空间',
+      distractors: ['紧跟救援车辆借道', '占用应急通道停车围观', '在救援车辆前方突然变道'],
+      explanation: '保持救援通道畅通有助于伤者及时得到救助，普通车辆不得借道跟行。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '乘车人尚未系好安全带时',
+      correctStatement: '驾驶人应提醒其系好后再起步',
+      incorrectStatement: '短途行驶时可以不系安全带',
+      correctAction: '确认车内人员按规定系好安全带后再起步',
+      distractors: ['起步后再提醒乘车人', '只要求前排人员系安全带', '让乘车人用手扶住座椅代替安全带'],
+      explanation: '安全带能降低碰撞和紧急制动时的伤害风险，起步前应确认使用。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '儿童乘车时',
+      correctStatement: '应使用适合儿童的安全约束装置并正确固定',
+      incorrectStatement: '可以让儿童由成人抱在怀里乘车',
+      correctAction: '根据儿童情况使用合适的儿童安全座椅或约束装置',
+      distractors: ['让儿童坐在驾驶人腿上', '让儿童站在车内活动', '只用成人安全带松松固定'],
+      explanation: '成人怀抱无法在碰撞时可靠保护儿童，应使用适合儿童的安全约束装置。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '接近正在通过道路的骑行人时',
+      correctStatement: '应减速并留出足够横向空间',
+      incorrectStatement: '可以贴近骑行人高速通过',
+      correctAction: '减速观察，在空间充足时平稳通过',
+      distractors: ['贴近车把快速超越', '鸣笛后立即从其前方切入', '逼迫骑行人驶向路边障碍物'],
+      explanation: '骑行人稳定性较弱，机动车应谨慎通过并避免挤压其行驶空间。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '通过公交站或上下客区域时',
+      correctStatement: '应减速观察并注意可能横穿道路的行人',
+      incorrectStatement: '可以从公交车前方高速通过',
+      correctAction: '降低车速，留意公交车周边和车前行人',
+      distractors: ['从公交车前方抢行', '只看公交车后方不看车前', '鸣笛并紧贴站台行驶'],
+      explanation: '公交车辆会遮挡视线，乘客可能从车前或车后横穿道路，应减速观察。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '经过学校周边或儿童活动区域时',
+      correctStatement: '应降低车速并做好随时停车的准备',
+      incorrectStatement: '只要道路上暂时没有儿童就可以加速',
+      correctAction: '减速并扩大观察范围，留意儿童突然出现',
+      distractors: ['加速从儿童活动区通过', '持续鸣笛代替减速', '贴近路边停放车辆快速通过'],
+      explanation: '儿童行为具有突发性，学校和活动区域附近需要降低车速并保持警觉。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '行人正在人行横道上通过时',
+      correctStatement: '应停车礼让行人',
+      incorrectStatement: '可以从行人身前抢先通过',
+      correctAction: '在停止线前停车，待行人通过后再继续行驶',
+      distractors: ['鸣笛要求行人停步', '贴近行人缓慢挤过', '从相邻非机动车道绕过'],
+      explanation: '礼让行人是安全驾驶的重要要求，不能以鸣笛或贴近方式迫使行人让路。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '老年人或行动不便者正在通过道路时',
+      correctStatement: '应耐心停车等待其安全通过',
+      incorrectStatement: '可以鸣笛催促其加快通过',
+      correctAction: '停车礼让并耐心等待，确认安全后再起步',
+      distractors: ['鸣笛催促并贴近通过', '从其身后快速绕行', '车辆缓慢移动迫使其避让'],
+      explanation: '行动不便者需要更多通行时间，驾驶人应礼让并避免制造额外压力。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '经过停靠车辆旁边且车门可能开启时',
+      correctStatement: '应减速并留出安全横向距离',
+      incorrectStatement: '可以贴近车辆快速通过以缩短并行时间',
+      correctAction: '减速观察车门和行人，留出足够空间',
+      distractors: ['贴近车身高速通过', '只鸣笛不减速', '突然向停靠车辆一侧变道'],
+      explanation: '停靠车辆周边存在开门和行人横穿风险，应降低车速并留出空间。',
+    ),
+    RuleSeed(
+      category: '乘员与弱势道路使用者',
+      situation: '车辆需要倒车时',
+      correctStatement: '应先观察车辆周围并确认安全',
+      incorrectStatement: '可以只看倒车影像而不观察周边',
+      correctAction: '确认前后左右安全，必要时请人协助观察',
+      distractors: ['只看屏幕不看后视镜', '让行人站在车辆盲区指挥', '快速倒车缩短操作时间'],
+      explanation: '倒车存在多个盲区，影像不能完全替代驾驶人的观察和安全确认。',
+    ),
+  ],
+};
+
+const _conditions = <String>['晴天', '雨天', '雾天', '雪天', '夜间'];
+const _roads = <String>['城市道路', '普通公路', '山区道路', '高速公路', '施工路段'];
+const _optionIds = <String>['A', 'B', 'C', 'D'];
+const _questionsPerSubject = 2000;
+
+void main() {
+  final questions = <Map<String, Object?>>[];
+  final counts = <String, int>{};
+
+  for (final entry in _subjects.entries) {
+    final subject = entry.key;
+    final seeds = entry.value;
+    if (seeds.isEmpty || _questionsPerSubject.isOdd) {
+      throw StateError('$subject needs an even target and at least one seed');
+    }
+
+    var sequence = 0;
+    final combinations = _questionsPerSubject ~/ 2;
+    final baseCombinations = combinations ~/ seeds.length;
+    final extraCombinations = combinations % seeds.length;
+    for (var seedIndex = 0; seedIndex < seeds.length; seedIndex++) {
+      final seed = seeds[seedIndex];
+      final count = baseCombinations + (seedIndex < extraCombinations ? 1 : 0);
+      final offset = (seedIndex * 7) % (_conditions.length * _roads.length);
+      for (var item = 0; item < count; item++) {
+        final contextIndex =
+            (offset + item) % (_conditions.length * _roads.length);
+        final conditionIndex = contextIndex ~/ _roads.length;
+        final roadIndex = contextIndex % _roads.length;
+        final context =
+            '在${_conditions[conditionIndex]}的${_roads[roadIndex]}行驶时';
+        final statementIsTrue = contextIndex.isEven;
+        sequence++;
+        questions.add(
+          _judgementQuestion(
+            subject: subject,
+            sequence: sequence,
+            seed: seed,
+            context: context,
+            statementIsTrue: statementIsTrue,
+          ),
+        );
+
+        sequence++;
+        questions.add(
+          _choiceQuestion(
+            subject: subject,
+            sequence: sequence,
+            seed: seed,
+            context: context,
+            correctIndex: (seedIndex + contextIndex) % _optionIds.length,
+          ),
+        );
+      }
+    }
+    if (sequence != _questionsPerSubject) {
+      throw StateError('$subject generated $sequence questions');
+    }
+    counts[subject] = sequence;
+  }
+
+  final output = <String, Object?>{
+    'schemaVersion': 1,
+    'sourceLabel': '原创训练题 · 非官方',
+    'questions': questions,
+  };
+  final file = File('assets/question_bank.json');
+  file.parent.createSync(recursive: true);
+  file.writeAsStringSync(
+    '${const JsonEncoder.withIndent('  ').convert(output)}\n',
+    flush: true,
+  );
+
+  stdout.writeln('Generated ${questions.length} questions: $counts');
+  stdout.writeln('Wrote ${file.path} (${file.lengthSync()} bytes)');
+}
+
+Map<String, Object?> _judgementQuestion({
+  required String subject,
+  required int sequence,
+  required RuleSeed seed,
+  required String context,
+  required bool statementIsTrue,
+}) {
+  final subjectLabel = subject == 'subject1' ? '科目一' : '科目四';
+  return <String, Object?>{
+    'id':
+        '${subject == 'subject1' ? 'S1' : 'S4'}-${sequence.toString().padLeft(4, '0')}',
+    'subject': subject,
+    'category': seed.category,
+    'type': 'judgement',
+    'stem':
+        '【$subjectLabel】$context，${seed.situation}，${statementIsTrue ? seed.correctStatement : seed.incorrectStatement}。',
+    'options': const <Map<String, String>>[
+      <String, String>{'id': 'true', 'text': '正确'},
+      <String, String>{'id': 'false', 'text': '错误'},
+    ],
+    'correctOptionId': statementIsTrue ? 'true' : 'false',
+    'explanation': '${seed.explanation} 本题为原创训练题，非官方原题。',
+    'isOfficial': false,
+  };
+}
+
+Map<String, Object?> _choiceQuestion({
+  required String subject,
+  required int sequence,
+  required RuleSeed seed,
+  required String context,
+  required int correctIndex,
+}) {
+  final subjectLabel = subject == 'subject1' ? '科目一' : '科目四';
+  final optionTexts = seed.distractors.toList()
+    ..insert(correctIndex, seed.correctAction);
+  final options = <Map<String, String>>[];
+  for (var index = 0; index < optionTexts.length; index++) {
+    options.add(<String, String>{
+      'id': _optionIds[index],
+      'text': optionTexts[index],
+    });
+  }
+
+  return <String, Object?>{
+    'id':
+        '${subject == 'subject1' ? 'S1' : 'S4'}-${sequence.toString().padLeft(4, '0')}',
+    'subject': subject,
+    'category': seed.category,
+    'type': 'singleChoice',
+    'stem': '【$subjectLabel】$context，${seed.situation}，最合适的处理方式是？',
+    'options': options,
+    'correctOptionId': _optionIds[correctIndex],
+    'explanation': '${seed.explanation} 本题为原创训练题，非官方原题。',
+    'isOfficial': false,
+  };
+}
