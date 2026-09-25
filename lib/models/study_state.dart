@@ -146,6 +146,22 @@ class LocalStudyState {
   final List<WrongQuestionRecord> wrongQuestions;
   final Map<StudySubject, int> practicePositions;
 
+  LocalStudyState copyWith({
+    List<StudyNotebook>? notebooks,
+    List<StudyQuestion>? customQuestions,
+    List<AnswerRecord>? answerHistory,
+    List<WrongQuestionRecord>? wrongQuestions,
+    Map<StudySubject, int>? practicePositions,
+  }) {
+    return LocalStudyState(
+      notebooks: notebooks ?? this.notebooks,
+      customQuestions: customQuestions ?? this.customQuestions,
+      answerHistory: answerHistory ?? this.answerHistory,
+      wrongQuestions: wrongQuestions ?? this.wrongQuestions,
+      practicePositions: practicePositions ?? this.practicePositions,
+    );
+  }
+
   factory LocalStudyState.empty() => LocalStudyState();
 
   factory LocalStudyState.fromJson(Object? value) {
