@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "branch": "main",
+  "android": {
+    "workflow": "app-installers.yml",
+    "artifact": "carlearning-android-debug-apk",
+    "files": [
+      "*.apk"
+    ],
+    "applicationId": "com.example.carlearning"
+  }
+}
