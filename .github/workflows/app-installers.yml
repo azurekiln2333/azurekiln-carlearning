@@ -1,0 +1,237 @@
+name: App installers
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-installers-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+  FLUTTER_COMMIT: ab2912035e160d9cad6306df307576da6128ebdb
+  OHOS_FLUTTER_VERSION: '3.41.10-ohos-1.0.1'
+  OHOS_FLUTTER_COMMIT: adaf911c35c9136a7d18fc424d714c9ec7724e60
+  OHOS_TOOLS_VERSION: '26.0.0.821'
+  OHOS_NODE_VERSION: '24.14.1'
+
+jobs:
+  cloud-guard:
+    name: Require GitHub-hosted execution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash tool/ci/cloud_guard.sh
+      - name: Check source and signing contract
+        run: python3 tool/ci/check_repository.py
+
+  verify:
+    name: Analyze and test application
+    needs: cloud-guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned OHOS Flutter for verification
+        run: bash tool/ci/setup_flutter.sh ohos
+      - name: Analyze app and tests
+        run: flutter analyze --no-pub 2>&1 | tee "$RUNNER_TEMP/analyze.log"
+      - name: Validate the 4000-question corpus
+        run: dart run tool/validate_question_bank.dart 2>&1 | tee "$RUNNER_TEMP/questions.log"
+      - name: Run application tests
+        run: flutter test --no-pub --reporter expanded 2>&1 | tee "$RUNNER_TEMP/tests.log"
+      - name: Retain cloud verification diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: carlearning-verification
+          path: |
+            ${{ runner.temp }}/*.log
+            pubspec.lock
+          retention-days: 14
+
+  packages:
+    name: Build ${{ matrix.target }}
+    needs: cloud-guard
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android
+            runner: ubuntu-24.04
+            artifact: carlearning-android-debug-apk
+          - target: linux
+            runner: ubuntu-24.04
+            artifact: carlearning-linux-x64
+          - target: windows
+            runner: windows-2025
+            artifact: carlearning-windows-x64
+          - target: macos
+            runner: macos-15
+            artifact: carlearning-macos-native
+          - target: ios
+            runner: macos-15
+            artifact: carlearning-ios-unsigned
+          - target: web
+            runner: ubuntu-24.04
+            artifact: carlearning-web-compile-only
+    env:
+      CI_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux desktop build dependencies
+        if: matrix.target == 'linux'
+        run: |
+          source tool/ci/cloud_guard.sh
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev
+      - name: Set up Android Java
+        if: matrix.target == 'android'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned official Flutter
+        run: bash tool/ci/setup_flutter.sh upstream
+      - name: Build and stage platform package
+        run: bash tool/ci/build_package.sh "$CI_TARGET" 2>&1 | tee "$RUNNER_TEMP/build-$CI_TARGET.log"
+      - name: Upload package with checksums and provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: build/ci-artifacts/${{ matrix.target }}/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain cloud build diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: carlearning-diagnostics-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/*.log
+            pubspec.lock
+          retention-days: 14
+
+  ohos:
+    name: Build OHOS unsigned arm64 HAP
+    needs: cloud-guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      CI_TARGET: ohos
+      CI_OHOS_BUILD: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned HarmonyOS command-line tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tool/ci/setup_ohos.sh
+      - name: Pin Node used by Hvigor
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.OHOS_NODE_VERSION }}
+      - name: Pin NODE_HOME
+        run: |
+          source tool/ci/cloud_guard.sh
+          node_home="$(dirname "$(dirname "$(command -v node)")")"
+          test "$("$node_home/bin/node" --version)" = "v$OHOS_NODE_VERSION"
+          echo "NODE_HOME=$node_home" >> "$GITHUB_ENV"
+      - name: Install pinned OHOS Flutter
+        run: bash tool/ci/setup_flutter.sh ohos
+      - name: Prepare portable unsigned runner configuration
+        run: python3 tool/ci/prepare_ohos.py
+      - name: Build and stage unsigned HAP
+        run: bash tool/ci/build_package.sh ohos 2>&1 | tee "$RUNNER_TEMP/build-ohos.log"
+      - name: Upload unsigned HAP with checksums and provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: carlearning-ohos-unsigned-arm64
+          path: build/ci-artifacts/ohos/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain cloud OHOS diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: carlearning-diagnostics-ohos
+          path: |
+            ${{ runner.temp }}/*.log
+            pubspec.lock
+            ohos/.hvigor/outputs/build-logs/
+          retention-days: 14
+
+  acceptance:
+    name: Require all validation and platform packages
+    if: always()
+    needs: [cloud-guard, verify, packages, ohos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful dependencies
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          failed = [name for name, job in results.items() if job['result'] != 'success']
+          if failed:
+              raise SystemExit('Required jobs did not succeed: ' + ', '.join(failed))
+          print('PASS validation and all seven platform packages')
+          PY
+
+  release:
+    name: Prepare verified tag release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: carlearning-*
+          path: ${{ runner.temp }}/release-inputs
+      - name: Create draft release from verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source tool/ci/cloud_guard.sh
+          version="$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)"
+          test "$GITHUB_REF_NAME" = "v$version"
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          for directory in "$RUNNER_TEMP"/release-inputs/carlearning-*; do
+            name="$(basename "$directory")"
+            case "$name" in *diagnostics*|*verification*) continue ;; esac
+            (cd "$directory" && zip -qr "$RUNNER_TEMP/release-assets/$name.zip" .)
+          done
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release-assets/*.zip \
+            --verify-tag --draft --title "$GITHUB_REF_NAME" \
+            --notes 'Verified cloud packages. Android uses a debug key; iOS/OHOS are unsigned; macOS is ad-hoc signed. Web is compilation-only. Production signing is managed separately by qflistudio-release.'
