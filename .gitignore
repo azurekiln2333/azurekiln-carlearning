@@ -1,0 +1,111 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Local environment and credentials (portable agent/project files stay tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.csr
+*.jceks
+key.properties
+local.properties
+.npmrc
+.ohpmrc
+
+# Dependency caches and generated native output
+node_modules/
+oh_modules/
+__pycache__/
+*.pyo
+.gradle/
+.hvigor/
+.cxx/
+/ohos/entry/src/main/resources/rawfile/buildinfo.json5
+
+# Local agent settings, credentials, raw conversations and runtime state
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/.runtime/
+/.claude/sessions/
+/.claude/projects/
+/.claude/history.jsonl
+/.claude/statsig/
+/.claude/todos/
+/.codex/.runtime/
+/.codex/auth.json
+/.codex/config.local.toml
+/.codex/credentials.json
+/.codex/history.jsonl
+/.codex/sessions/
+/.codex/archived_sessions/
+/.codex/log/
+/.codex/tmp/
+/.codex/state_*.sqlite*
+/.pi/.runtime/
+/.pi/auth.json
+/.pi/models.json
+/.pi/settings.local.json
+/.pi/sessions/
+/.pi/cache/
+/.pi/logs/
+/.pi/agent/auth.json
+/.pi/agent/models.json
+/.pi/agent/history.jsonl
+/.pi/agent/sessions/
+/.pi/agent/cache/
+/.pi/agent/logs/
+

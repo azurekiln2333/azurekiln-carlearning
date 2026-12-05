@@ -1,0 +1,12 @@
+{
+  "enableSkillCommands": true,
+  "defaultProvider": "newapi",
+  "defaultModel": "gpt-6.1-sol",
+  "defaultThinkingLevel": "max",
+  "extensions": [
+    "./extensions/trellis/index.ts"
+  ],
+  "prompts": [
+    "./prompts"
+  ]
+}
