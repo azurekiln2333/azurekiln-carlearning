@@ -44,3 +44,41 @@ Published complete source and Trellis 0.6.17 with portable Claude/Codex/Pi integ
 ### Next Steps
 
 - Fix Android toolchain in CI, pass PR/main workflows, clone new checkout, compare Git trees and hand off Herdr team.
+
+
+## Session 2: Complete GitHub migration and hand off AppProjects
+<!-- trellis-session: v=2 fp=643bbc5c6881af1d -->
+
+**Date**: 2026-12-05
+**Task**: Complete GitHub migration and hand off AppProjects
+**Branch**: `main`
+
+### Summary
+
+Merge cloud-tested migration, verify 995 source files in both clones and GitHub, preserve old local settings, and obtain the new Herdr coordinator acknowledgment.
+
+### Main Changes
+
+- Archived migration task with immutable source/run/artifact receipts; unfinished bootstrap and driving-study tasks remain open.
+- New workspace w8Y has Astra ultra coordinator, four Sol max workers and DeepSeek max watchdog; unique companion PID164712 monitors both workspaces.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `2445463` | fix(ci): Pin Android Flutter to the compatible toolchain |
+| `900ef9f` | Merge pull request #1 from azurekiln2333/chore/github-migration |
+
+### Testing
+
+- [OK] GitHub PR47516256638 and main47519864363 attempt1 succeeded across validation and seven-platform packages.
+- [OK] Read-only hash audit: old/new/cloud 995 matching Git blobs; 19 physical differences are CRLF/LF only; no missing files or AI commit attribution.
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- After this documentation push, require its exact-main Actions success, fast-forward both clones and send final receipt to w8Y:p1 and central w82:p1.
+- Production certificate equality awaits central credentials and hosted signing evidence; no signing dispatch performed.

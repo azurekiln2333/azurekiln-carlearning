@@ -22,4 +22,4 @@ The private service requires a successful first-attempt non-PR source run at the
 
 Track Trellis 0.6.17, `.trellis/.developer`, specs, tasks, journals, scripts and portable Claude/Codex/Pi integration. Ignore runtime sessions, local authentication, SDK paths, dependency directories and generated artifacts. OHOS runner configuration is generated in Actions; old machine-specific `ohos/package.json` and `local.properties` are excluded.
 
-Migration evidence and the handoff belong in `.trellis/tasks/12-05-github-appprojects-migration/`. Preserve the unfinished driving-study task until its product acceptance requirements are independently verified. The migration must not mark unfinished product work complete.
+Migration evidence and the handoff are recorded in `.trellis/tasks/archive/2026-12/12-05-github-appprojects-migration/receipt.md`. Preserve the unfinished driving-study and bootstrap-guidelines tasks until their own acceptance requirements are independently verified.

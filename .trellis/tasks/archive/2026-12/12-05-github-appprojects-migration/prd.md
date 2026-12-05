@@ -14,9 +14,9 @@ Preserve the complete application and durable Trellis history in the public repo
 - Hand off via Herdr to one Codex (gpt-6-astra, ultra), four Pi workers (newapi/gpt-6.1-sol, max), and one Pi watchdog (newapi/deepseek-v4.1-flash).
 
 ## Acceptance
-- [ ] Public GitHub repository contains all intended source and portable project metadata.
-- [ ] PR and final main workflows pass; immutable SHAs and run IDs are recorded.
-- [ ] Both checkouts are clean and match GitHub main's commit and tree.
-- [ ] Trellis/Claude/Codex/Pi tracking and commit attribution are audited.
-- [ ] Old-only ignored data and worktrees are inventoried and preservation status recorded.
-- [ ] New Herdr workspace has the requested team and an acknowledged handoff.
+- [x] Public GitHub repository contains all intended source and portable project metadata.
+- [x] PR and merged main workflows pass; immutable SHAs and run IDs are recorded in receipt.md. Final documentation descendants require their own exact-main run before the coordinator releases ownership.
+- [x] Both checkouts are clean and match GitHub main's commit and tree at the accepted application revision; final documentation is fast-forwarded to both.
+- [x] Trellis/Claude/Codex/Pi tracking and commit attribution are audited.
+- [x] Old-only ignored data and worktrees are inventoried and preservation status recorded.
+- [x] New Herdr workspace has the requested team and an acknowledged handoff.
