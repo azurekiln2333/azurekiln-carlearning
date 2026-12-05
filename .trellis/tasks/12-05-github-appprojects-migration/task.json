@@ -16,11 +16,11 @@
   "base_branch": "main",
   "worktree_path": null,
   "commit": null,
-  "pr_url": null,
+  "pr_url": "https://github.com/azurekiln2333/azurekiln-carlearning/pull/1",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "Complete source and portable agents pushed. Private signing registration PR9 completed at 23a7252 with Check47510627810 success. App PR run47512677222 passed validation/OHOS/iOS/web/windows/linux; Android Gradle compatibility fix and queued macOS remain. New checkout and Herdr handoff follow successful integration.",
   "meta": {}
 }
