@@ -12,8 +12,8 @@
   "assignee": "lichengyu",
   "createdAt": "2026-09-25",
   "completedAt": null,
-  "branch": "master",
-  "base_branch": "master",
+  "branch": "main",
+  "base_branch": "main",
   "worktree_path": null,
   "commit": null,
   "pr_url": null,
@@ -21,6 +21,6 @@
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "Existing implementation history preserved during 2026-12-05 GitHub migration; master renamed main. Product acceptance remains in_progress. All future validation runs only in GitHub Actions under AGENTS.md.",
   "meta": {}
 }

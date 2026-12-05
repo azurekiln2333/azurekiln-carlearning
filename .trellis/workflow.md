@@ -1,5 +1,11 @@
 # Development Workflow
 
+> Project execution override: all tests, analysis, dependency installation,
+> SDK setup, builds and packaging in the examples below run only on
+> GitHub-hosted Actions runners. Local work is source/Git/text inspection.
+> Follow AGENTS.md for per-change commits, immediate pushes, PR checks and
+> main integration. Its push policy overrides generic no-push advice below.
+
 ---
 
 ## Core Principles
@@ -22,7 +28,9 @@ On first use, initialize your identity:
 python ./.trellis/scripts/init_developer.py <your-name>
 ```
 
-Creates `.trellis/.developer` (gitignored) + `.trellis/workspace/<your-name>/`.
+Creates `.trellis/.developer` + `.trellis/workspace/<your-name>/`.
+This project explicitly tracks `.developer` for migration portability. Preserve
+the committed identity; per-session runtime stays ignored under `.runtime/`.
 
 ### Spec System
 
