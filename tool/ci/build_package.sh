@@ -42,7 +42,13 @@ case "$target" in
     ;;
   ohos)
     flutter build hap --release --target-platform ohos-arm64 --no-codesign
-    hap="$(find build/ohos ohos/entry/build -type f -name '*-unsigned.hap' -print 2>/dev/null | head -n 1)"
+    hap="$(python3 - <<'PY'
+from pathlib import Path
+paths = sorted({*Path('build/ohos').rglob('*-unsigned.hap'), *Path('ohos/entry/build').rglob('*-unsigned.hap')})
+if paths:
+    print(paths[0])
+PY
+    )"
     test -n "$hap"
     cp "$hap" "$destination/carlearning-ohos-arm64-unsigned.hap"
     signing=unsigned
