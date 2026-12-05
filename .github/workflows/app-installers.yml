@@ -79,6 +79,10 @@ jobs:
           - target: android
             runner: ubuntu-24.04
             artifact: carlearning-android-debug-apk
+            # Preserve the existing AGP 8 / Gradle 8 project. This official
+            # release ships Dart 3.11.5, matching the application SDK constraint.
+            flutter_version: '3.41.9'
+            flutter_commit: 00b0c91f06209d9e4a41f71b7a512d6eb3b9c694
           - target: linux
             runner: ubuntu-24.04
             artifact: carlearning-linux-x64
@@ -113,6 +117,9 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install pinned official Flutter
+        env:
+          FLUTTER_VERSION: ${{ matrix.flutter_version || env.FLUTTER_VERSION }}
+          FLUTTER_COMMIT: ${{ matrix.flutter_commit || env.FLUTTER_COMMIT }}
         run: bash tool/ci/setup_flutter.sh upstream
       - name: Build and stage platform package
         run: bash tool/ci/build_package.sh "$CI_TARGET" 2>&1 | tee "$RUNNER_TEMP/build-$CI_TARGET.log"
